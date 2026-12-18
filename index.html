@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Palette of the Past</title>
+<meta name="description" content="Mix paint with only the pigments that existed in a chosen year, from 1400 to 1900, and see how much color was possible.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#mixer">Skip to the mixer</a>
+<header class="hero"><div class="wrap">
+  <p class="kicker">An art history color lab</p>
+  <h1>The Palette of the Past</h1>
+  <p class="lede">A painter in 1500 could not buy cobalt blue, emerald green, or cadmium yellow. Choose a year, then mix paint using only the pigments that existed. How much of the color wheel could they actually reach?</p>
+  <div class="strip" id="heroStrip" aria-hidden="true"></div>
+</div></header>
+
+<main class="wrap">
+<section id="year">
+  <p class="kicker">Step 1</p>
+  <h2>Pick a year</h2>
+  <div class="card">
+    <div class="row yr"><label for="yearSl">Year</label><input type="range" id="yearSl" min="1400" max="1900" step="1" value="1500"><output id="yearOut" class="big">1500</output></div>
+    <div class="chips" id="yearChips" role="group" aria-label="Jump to a year"></div>
+    <p id="yearNote" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="palette">
+  <p class="kicker">Step 2</p>
+  <h2>Your palette</h2>
+  <p>Click a pigment to add it to the mixing tray. Faded ones haven't been invented, discovered, or imported yet in that year. Dates are the approximate time each pigment became common in European painting.</p>
+  <div class="pigs" id="pigs"></div>
+</section>
+
+<section id="mixer">
+  <p class="kicker">Step 3</p>
+  <h2>Mix a color</h2>
+  <div class="card">
+    <div class="mixgrid">
+      <div><div class="tray" id="tray"></div><p class="small" id="trayHint">Choose up to four pigments above, then set how much of each to use.</p></div>
+      <div class="result"><div class="swatch xl" id="mixSw" aria-label="Your mixed color"></div><p class="small mono" id="mixHex">&nbsp;</p></div>
+    </div>
+  </div>
+  <h3 class="sub">Can you match it?</h3>
+  <p>Pick a target color. The page compares your mix with the closest color <em>anyone</em> could have mixed with that year's palette, and with the full 1900 palette.</p>
+  <div class="chips" id="targetChips" role="group" aria-label="Target colors"></div>
+  <div class="card" id="challenge">
+    <div class="trio">
+      <figure><div class="swatch lg" id="tSw"></div><figcaption id="tCap">Target</figcaption></figure>
+      <figure><div class="swatch lg" id="ySw"></div><figcaption id="yCap">Your mix</figcaption></figure>
+      <figure><div class="swatch lg" id="bSw"></div><figcaption id="bCap">Best possible this year</figcaption></figure>
+      <figure><div class="swatch lg" id="fSw"></div><figcaption id="fCap">Best with the 1900 palette</figcaption></figure>
+    </div>
+    <p id="verdict" class="note" aria-live="polite"></p>
+    <div class="row"><button type="button" id="btnLoad">Load the best recipe into the tray</button></div>
+    <p class="small" id="recipe"></p>
+  </div>
+</section>
+
+<section id="gamut">
+  <p class="kicker">Step 4</p>
+  <h2>How much color was possible?</h2>
+  <p>Each dot is a color that could be mixed from the year's pigments (and from white and black). The center is gray, the rim is the most vivid, and the angle is the hue (Lab hue angle, so reds sit near the top). Pale gray dots show what the full 1900 palette adds.</p>
+  <div class="card gwrap">
+    <canvas id="gamutCv" width="360" height="360" role="img" aria-label="Wheel of colors reachable with the palette of the chosen year"></canvas>
+    <div class="gstats">
+      <p class="big" id="covBig">0%</p>
+      <p id="covTxt" class="small"></p>
+      <canvas id="covSpark" width="320" height="70" role="img" aria-label="Chart of color-wheel coverage from 1400 to 1900"></canvas>
+      <p class="small">The line shows how reachable color grows across the centuries. Steps up are new pigments.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <p class="kicker">About</p>
+  <h2>How this works, and what it can't tell you</h2>
+  <p>Each pigment has an approximate year of common use and a stand-in screen color. The page mixes colors using a weighted geometric mean in linear light, a simple model that makes blue and yellow give green the way paint does. For every year it samples about 20,000 mixes of up to three pigments plus white or black, and filters them by what existed then. "Reach" measures how big the range of colors is: in each of 36 hue directions it takes the most vivid mid-light color those mixes can make (largest Lab chroma), then compares the area that outline covers with the full 1900 palette. Honest result: it grows in steps, and less than you might expect before about 1800, because the old earth, lead, and mineral pigments already covered most hues. The big gains came with cobalt, chrome, and the synthetic pigments of the 1800s, especially for vivid greens, blues, and yellows.</p>
+  <ul class="caveats">
+    <li><b>Real paint is more complicated.</b> Particle size, binder, opacity, layering, and glazing change the result. A glaze of a transparent pigment over another gives colors this model can't.</li>
+    <li><b>Screen colors are stand-ins.</b> Pigment colors vary widely with source and preparation, and natural and synthetic versions differ.</li>
+    <li><b>Dates are approximate.</b> Pigments were often known before they were sold to artists, and used regionally before they spread. This is mostly a European timeline.</li>
+    <li><b>Color is not skill.</b> Painters in 1500 made extraordinary pictures with this palette. Fewer pigments is not worse art, only different choices.</li>
+  </ul>
+  <p class="small">Sources for general background: Philip Ball, <i>Bright Earth</i>; Victoria Finlay, <i>Color: A Natural History of the Palette</i>; Delamare and Guineau, <i>Colour: Making and Using Dyes and Pigments</i>; the Harvard Art Museums' Forbes Pigment Collection; the Metropolitan Museum's Heilbrunn Timeline of Art History.</p>
+</section>
+</main>
+<footer><div class="wrap">A student project in art history. It makes no network requests; everything runs in your browser.</div></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
