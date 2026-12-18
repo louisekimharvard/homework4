@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Color of Time</title>
+<meta name="description" content="Do new pigments show up in the paintings of a museum? An interactive exploration of every public-domain painting from 1400 to 1899 at the Art Institute of Chicago, with a frank look at what such data can and cannot tell us.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#question">Skip to content</a>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">A data project in art history</p>
+    <h1>The Color of Time</h1>
+    <p class="lede">When new pigments arrived, did paintings change color? A museum's open data lets us ask the question, and shows how hard it is to answer.</p>
+    <div class="stripes-hero" id="heroStrip" aria-hidden="true"></div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap" id="nav"></div>
+</nav>
+
+<main class="wrap">
+
+<section id="question">
+  <p class="kicker">The question</p>
+  <h2>Did new materials change what painters painted?</h2>
+  <p>Art history has a good story about materials. Around 1706, Prussian blue made a deep blue cheap. The early 1800s brought cobalt blue, chrome yellow, emerald green, and synthetic ultramarine; the 1840s and 1860s added cadmium yellow, viridian, and cerulean. In 1841 the metal paint tube arrived. It is tempting to say new pigments led to new palettes.</p>
+  <p>But do the paintings in a museum actually show it? This page downloads every public-domain painting dated 1400 to 1899 in the Art Institute of Chicago's open collection, live from the museum's API. Each comes with a <em>dominant color</em> the museum computed from its image. You can explore the colors, plot them against the pigment timeline, and run a simple statistical test.</p>
+  <p>This is a small example of what some scholars call distant viewing, or cultural analytics: studying thousands of images at once instead of one at a time. It is good at patterns and bad at meaning. So the second goal of this page is to teach you to distrust its own charts. The last section explains why.</p>
+</section>
+
+<section id="data">
+  <p class="kicker">Step 1</p>
+  <h2>Getting the data</h2>
+  <div class="card" id="loadCard">
+    <p id="loadStatus" role="status" aria-live="polite">Preparing to contact the museum…</p>
+    <progress id="loadBar" max="1" value="0" aria-label="Loading progress"></progress>
+    <div class="metrics" id="loadMetrics"></div>
+    <div class="row">
+      <button id="btnRefresh" type="button">Refresh from the museum</button>
+      <button id="btnLog" type="button" aria-expanded="false" aria-controls="logBox">Show connection log</button>
+    </div>
+    <pre id="logBox" hidden></pre>
+    <p class="small">The museum allows about 60 requests a minute for anonymous visitors, so loading takes up to a minute the first time. Results are saved in your browser for two weeks. Nothing is sent anywhere except the museum's own API.</p>
+  </div>
+</section>
+
+<section id="stripes">
+  <p class="kicker">Step 2</p>
+  <h2>Color stripes</h2>
+  <p>Each stripe is the average dominant color of the paintings from one decade, like the "climate stripes" used to show temperature. Hover to see the numbers. Gray hatching means the museum has no usable paintings from those years. The dashed lines mark pigment and paint-tube dates.</p>
+  <div class="chart"><canvas id="stripeCv" role="img" aria-label="Color stripes: average dominant color of paintings by decade, 1400 to 1899"></canvas></div>
+  <p class="small readout" id="stripeInfo">Hover over the stripes.</p>
+</section>
+
+<section id="dots">
+  <p class="kicker">Step 3</p>
+  <h2>Every painting, one dot</h2>
+  <p>Each dot is one painting, placed by year and colored with its own dominant color. Hover for details, click a dot to open it, and drag across the chart to select a range of years. Double-click to clear the selection. Change what the vertical axis shows below.</p>
+  <div class="row">
+    <label for="metricSel">Vertical axis</label>
+    <select id="metricSel">
+      <option value="hue">Hue (position on the color wheel)</option>
+      <option value="light">Lightness</option>
+      <option value="sat">Saturation</option>
+    </select>
+    <button id="btnResetRange" type="button" hidden>Clear selection</button>
+  </div>
+  <div class="chart" id="scatterBox">
+    <canvas id="scatterCv" role="img" aria-label="Scatter plot of paintings by year and color. Use the gallery below for a keyboard-friendly view."></canvas>
+    <div class="tip" id="tip" role="status" hidden></div>
+  </div>
+  <p class="small readout" id="rangeInfo">Showing all paintings.</p>
+</section>
+
+<section id="browse">
+  <p class="kicker">Step 4</p>
+  <h2>Look at the paintings</h2>
+  <p>Numbers are only useful if you also look. This gallery follows your selection above. Filter by color family or place, sort, and open any painting for a larger image and the paintings that share its dominant color.</p>
+  <div class="card">
+    <div class="row">
+      <label for="placeSel">Place of origin</label>
+      <select id="placeSel"><option value="">All places</option></select>
+      <label for="sortSel">Sort by</label>
+      <select id="sortSel">
+        <option value="year">Year</option>
+        <option value="hue">Hue</option>
+        <option value="sat">Saturation, high to low</option>
+        <option value="light">Lightness, light to dark</option>
+      </select>
+    </div>
+    <div class="chips" id="famChips" role="group" aria-label="Color family filters"></div>
+    <p class="small readout" id="browseCount"></p>
+  </div>
+  <div class="gallery" id="gallery"></div>
+  <div class="row center">
+    <button id="btnMore" type="button" hidden>Show 48 more</button>
+    <button id="btnCsv" type="button">Download these as CSV</button>
+  </div>
+</section>
+
+<section id="shares">
+  <p class="kicker">Step 5</p>
+  <h2>The share of each color over time</h2>
+  <p>This chart slides a window across the centuries and asks what fraction of paintings in the window fall into each color family. The gray strip underneath shows how many paintings stand behind each slice: where it is short, treat the colors above it with suspicion. Slices with fewer than eight paintings are left blank.</p>
+  <div class="row">
+    <label for="winSel">Window width</label>
+    <select id="winSel">
+      <option value="20">20 years</option>
+      <option value="30" selected>30 years</option>
+      <option value="50">50 years</option>
+    </select>
+  </div>
+  <div class="chart"><canvas id="stackCv" role="img" aria-label="Stacked area chart of color family shares by year"></canvas></div>
+  <div class="legend" id="legend"></div>
+  <p class="small readout" id="stackInfo">Hover over the chart.</p>
+</section>
+
+<section id="test">
+  <p class="kicker">Step 6</p>
+  <h2>Test a pigment hypothesis</h2>
+  <p>Pick a pigment. The tool compares the share of paintings whose dominant color falls in a chosen hue range in the years before the pigment appeared with the years after. The hue ranges are guesses about where a painting dominated by that pigment would land. Move the sliders and see how fragile the answer is.</p>
+  <div class="card">
+    <div class="row">
+      <label for="pigSel">Pigment</label>
+      <select id="pigSel"></select>
+      <span class="swatch" id="pigSwatch" aria-hidden="true"></span>
+    </div>
+    <p class="small" id="pigNote"></p>
+    <div class="hue-ramp" id="hueRamp" aria-hidden="true"><i id="hueWin1"></i><i id="hueWin2"></i></div>
+    <div class="sliders">
+      <div class="row"><label for="hueFrom">Hue from</label><input type="range" id="hueFrom" min="0" max="359" value="205"><b id="hueFromL"></b></div>
+      <div class="row"><label for="hueTo">Hue to</label><input type="range" id="hueTo" min="0" max="359" value="235"><b id="hueToL"></b></div>
+      <div class="row"><label for="sMin">Minimum saturation</label><input type="range" id="sMin" min="0" max="80" value="20"><b id="sMinL"></b></div>
+      <div class="row"><label for="yearsSel">Years compared on each side</label><input type="range" id="yearsSel" min="20" max="100" step="10" value="40"><b id="yearsL"></b></div>
+    </div>
+    <div id="testOut" class="test-out"></div>
+    <p class="small" id="testCount"></p>
+  </div>
+  <h3 class="sub">Paintings after the date that fall in the window</h3>
+  <div class="mini-grid" id="testStrip"></div>
+</section>
+
+<section id="caveats">
+  <p class="kicker">Step 7</p>
+  <h2>Why not to trust the chart (yet)</h2>
+  <div class="two">
+    <div>
+      <ol class="caveats">
+        <li><b>One museum, one collecting history.</b> The Art Institute's paintings reflect what Chicago collectors and curators chose to acquire. They are not a random sample of everything ever painted, and some places and periods are far better covered than others (see the bars at right).</li>
+        <li><b>One color per painting.</b> A dominant color is a single number for a whole picture. A portrait with a blue sky and brown ground may land on neither, and no single color says which pigments were used.</li>
+        <li><b>Age and varnish.</b> Old paintings yellow and darken. The museum's images show the surface as it is today, so some of what looks like an older "taste for brown" may be aging.</li>
+        <li><b>Photography.</b> Lighting, camera, and framing can shift measured colors, especially at the edges of a picture.</li>
+        <li><b>Fuzzy dates.</b> A painting dated "1650 to 1700" is placed at the middle of its range, and works dated to a span longer than 75 years are dropped. Fuzzy dates blur sharp events like a pigment's introduction.</li>
+        <li><b>Many tries.</b> If you test enough windows, one will look significant by luck. The tester counts your tries and tightens its threshold accordingly.</li>
+        <li><b>Correlation is not cause.</b> Even a real shift could come from changing subjects, fashions, or wealth, not pigments.</li>
+      </ol>
+      <p>The strongest evidence for which pigments a painting contains is not color on a screen at all. Conservation scientists identify pigments directly, with techniques such as X-ray fluorescence and Raman spectroscopy. Data like this page's can point to questions worth asking, but the answers come from the objects.</p>
+    </div>
+    <div>
+      <h3 class="sub">Who is in this dataset?</h3>
+      <div id="placeBars" class="bars"></div>
+      <h3 class="sub">Paintings per 25 years</h3>
+      <div id="eraBars" class="bars"></div>
+    </div>
+  </div>
+</section>
+
+<section id="about" style="border-bottom:0">
+  <p class="kicker">About</p>
+  <h2>Sources and method</h2>
+  <p>Paintings, dates, and dominant colors come from the <a href="https://api.artic.edu/docs" target="_blank" rel="noopener">Art Institute of Chicago's public API</a>, which publishes open-access data for public-domain works. Images are loaded from the museum's own image server and link back to each artwork's page. Pigment dates are the commonly cited ones and are approximate; the hue ranges are my own illustrative guesses.</p>
+  <p>The page makes no server calls other than to the museum. Everything else, including the statistics, runs in your browser. The source code and a longer write-up of the method are in the project repository.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Data and images: Art Institute of Chicago (public-domain works). This is a student project and not affiliated with the museum.</div></footer>
+
+<dialog id="lb" aria-label="Painting details">
+  <div class="lb-head"><button id="lbClose" type="button">Close</button></div>
+  <div class="lb-body">
+    <img id="lbImg" alt="">
+    <div class="lb-meta">
+      <h3 id="lbTitle"></h3>
+      <p id="lbSub" class="small"></p>
+      <div class="lb-color"><span class="swatch big" id="lbSwatch"></span><span id="lbHsl" class="small"></span></div>
+      <p class="small" id="lbMedium"></p>
+      <div class="row">
+        <a id="lbLink" class="btn" target="_blank" rel="noopener" href="#">View at the museum</a>
+        <button id="lbCopy" type="button">Copy citation</button>
+      </div>
+      <p class="small" id="lbCopied" aria-live="polite"></p>
+    </div>
+  </div>
+  <h4>Paintings with the most similar dominant color</h4>
+  <div class="mini-grid" id="lbSimilar"></div>
+</dialog>
+
+<noscript><div class="wrap"><p>This project needs JavaScript to load and chart the museum's data.</p></div></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
